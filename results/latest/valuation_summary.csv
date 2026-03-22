@@ -1,0 +1,13 @@
+company,model,scenario,implied_value_inr_cr,actual_market_value_inr_cr,upside_pct
+LIC,fcff,base,1430890.08,653120.16,1.1909
+LIC,fcfe,base,1459582.61,603120.16,1.4201
+LIC,relative,base,1704468.36,599148.93,1.8448
+LIC,triangulated,base,1531647.02,603120.16,1.5395
+SBILIFE,fcff,base,168462.35,180398.0,-0.0662
+SBILIFE,fcfe,base,144192.56,180398.0,-0.2007
+SBILIFE,relative,base,104560.19,181970.9,-0.4254
+SBILIFE,triangulated,base,139071.7,180398.0,-0.2291
+HDFCLIFE,fcff,base,136892.53,169176.0,-0.1908
+HDFCLIFE,fcfe,base,157270.71,169176.0,-0.0704
+HDFCLIFE,relative,base,117703.96,170947.26,-0.3115
+HDFCLIFE,triangulated,base,137289.07,169176.0,-0.1885

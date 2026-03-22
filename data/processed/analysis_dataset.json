@@ -1,0 +1,810 @@
+{
+  "workbook_path": "data/raw/BAV Project Sheet BeemaYojna.xlsx",
+  "sector_context": {
+    "average_unlevered_beta": 0.5429709172,
+    "nifty_financial_services_return": 0.1799,
+    "equity_risk_premium": 0.1168,
+    "risk_free_rate": 0.0631
+  },
+  "research_notes": {
+    "methodology": "This repo keeps the workbook as the source of truth for raw inputs, but rewrites the core valuation logic in Python so the model can be tested and rerun without digging through cells.",
+    "coverage": "Coverage is intentionally narrow: LIC, SBI Life, and HDFC Life, using FY2023 to FY2025 history and the forward assumptions already embedded in the workbook."
+  },
+  "companies": {
+    "LIC": {
+      "slug": "LIC",
+      "name": "Life Insurance Corporation of India",
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "ratio_categories": {
+        "Net Profit Margin": "Profitability",
+        "ROE": "Profitability",
+        "Operating Margin": "Profitability",
+        "Total Asset Turnover Ratio": "Efficiency",
+        "Working Capital Turnover Ratio": "Efficiency",
+        "Expense Ratio*": "Efficiency",
+        "Solvency Ratio**": "Liquidity & Safety",
+        "Death Claim Settlement Ratio": "Liquidity & Safety",
+        "Maturity Claim Settlement Ratio": "Liquidity & Safety",
+        "Total Claims Settled": "Liquidity & Safety",
+        "Premium CAGR": "Growth",
+        "Embedded Value Growth": "Growth"
+      },
+      "ratio_history": {
+        "Net Profit Margin": {
+          "2023": 0.0459,
+          "2024": 0.0484,
+          "2025": 0.0543
+        },
+        "ROE": {
+          "2023": 0.7786,
+          "2024": 0.4945,
+          "2025": 0.3798
+        },
+        "Operating Margin": {
+          "2023": 0.0436,
+          "2024": 0.0387,
+          "2025": 0.0592
+        },
+        "Total Asset Turnover Ratio": {
+          "2023": 0.175,
+          "2024": 0.162,
+          "2025": 0.157
+        },
+        "Working Capital Turnover Ratio": {
+          "2023": 5.13,
+          "2024": 6.92,
+          "2025": 5.28
+        },
+        "Expense Ratio*": {
+          "2023": 0.1016,
+          "2024": 0.1013,
+          "2025": 0.0742
+        },
+        "Solvency Ratio**": {
+          "2023": 1.87,
+          "2024": 1.98,
+          "2025": 2.02
+        },
+        "Death Claim Settlement Ratio": {
+          "2023": 0.986,
+          "2024": 0.9835
+        },
+        "Maturity Claim Settlement Ratio": {
+          "2023": 0.9265,
+          "2024": 0.9348
+        },
+        "Total Claims Settled": {
+          "2023": 209939.0,
+          "2024": 230273.0
+        },
+        "Premium CAGR": {
+          "2023": 0.1705
+        },
+        "Embedded Value Growth": {
+          "2023": 0.159
+        }
+      },
+      "financial_history": {
+        "Net Profit (\u20b9 Cr)": {
+          "2023": 35996.65,
+          "2024": 40915.85,
+          "2025": 48320.33
+        },
+        "Equity Share Capital (\u20b9 Cr)": {
+          "2023": 6325.0,
+          "2024": 6325.0,
+          "2025": 6325.0
+        },
+        "Reserves (\u20b9 Cr)": {
+          "2023": 39907.87,
+          "2024": 76421.87,
+          "2025": 120901.39
+        },
+        "Total Shareholder's Equity": {
+          "2023": 46232.87,
+          "2024": 82746.87,
+          "2025": 127226.39
+        },
+        "Number of Shares (in Cr)": {
+          "2023": 632.5,
+          "2024": 632.5,
+          "2025": 632.5
+        },
+        "Book Value/Share ": {
+          "2023": 73.09544664,
+          "2024": 130.8250909,
+          "2025": 201.1484427
+        },
+        "Market Price per Share (\u20b9)": {
+          "2023": 534.34,
+          "2024": 916.15,
+          "2025": 957.7
+        },
+        "Annual Dividend (\u20b9 Cr)": {
+          "2023": 1897.5,
+          "2024": 6325.0,
+          "2025": 7590.0
+        },
+        "Embedded Value (\u20b9 Cr)": {
+          "2023": 541492.0,
+          "2024": 582243.0,
+          "2025": 727344.0
+        },
+        "Total Premium Collected (\u20b9 Cr)": {
+          "2023": 474005.0,
+          "2024": 475069.0,
+          "2025": 488148.0
+        },
+        "Estimated ROE (%)": {
+          "2023": 0.7785943204,
+          "2024": 0.4944700627,
+          "2025": 0.379798012
+        },
+        "Estimated Dividend Growth Rate (%)": {
+          "2023": 0.5,
+          "2024": 2.333333333,
+          "2025": 0.2
+        },
+        "Earning Per Share": {
+          "2023": 56.9116996,
+          "2024": 64.68909091,
+          "2025": 76.39577866
+        },
+        "Sales": {
+          "2023": 784627.65,
+          "2024": 845966.37,
+          "2025": 889970.02
+        },
+        "Sales Per Share": {
+          "2023": 1240.518024,
+          "2024": 1337.496237,
+          "2025": 1407.067225
+        },
+        "Price/Earning Ratio": {
+          "2023": 9.388930637,
+          "2024": 14.16235701,
+          "2025": 12.53603297
+        },
+        "Price/Book Value Per Share ": {
+          "2023": 7.310168069,
+          "2024": 7.002861558,
+          "2025": 4.761160401
+        },
+        "Price/Sales Ratio": {
+          "2023": 0.4307394087,
+          "2024": 0.6849738897,
+          "2025": 0.6806355679
+        },
+        "EBIT": {
+          "2023": 64426.0
+        },
+        "Profit After Tax": {
+          "2023": 48320.33
+        },
+        "Capital Expenditure": {
+          "2023": 2500.0
+        },
+        "ROE": {
+          "2023": 0.5509
+        },
+        "Depreciation": {
+          "2023": 456.17
+        },
+        "Working Capital-2024": {
+          "2023": 154596.0
+        },
+        "Working Capital-2025": {
+          "2023": 122208.0
+        },
+        "Net Change in Working Capital (NCWC)": {
+          "2023": -32388.0
+        },
+        "Tax Rate": {
+          "2023": 0.2517
+        },
+        "New Debt Issued(Change in Debt)": {
+          "2023": 5000.0
+        },
+        "Reinvestment Rate": {
+          "2023": 0.7314554764
+        },
+        "EBIT(1-T)": {
+          "2023": 48319.5
+        },
+        "Free Cash Flow to Firm (FCFF)": {
+          "2023": 78663.67
+        },
+        "Free Cash Flow to Equity (FCFE)": {
+          "2023": 83664.5
+        }
+      },
+      "projection_inputs": {
+        "Estimated ROE (%)": 0.5509541317,
+        "Estimated Dividend Growth Rate (%)": 1.011111111,
+        "Estimated Cost of Equity (%)": 0.1231
+      },
+      "capital_structure": {
+        "market_value_equity": 599148.93,
+        "book_value_equity": 127168.89,
+        "market_value_debt": 0.0,
+        "cost_of_debt": 0.052,
+        "debt_to_equity": 0.0,
+        "weight_of_equity": 1.0,
+        "weight_of_debt": 0.0
+      },
+      "market_inputs": {
+        "risk_free_rate": 0.0631,
+        "market_return": 0.1799,
+        "equity_risk_premium": 0.1168,
+        "tax_rate": 0.257,
+        "reported_levered_beta": 0.55,
+        "unlevered_beta": 0.55,
+        "bottom_up_levered_beta": 0.513402528,
+        "cost_of_equity": 0.1230654153,
+        "wacc": 0.1230654153
+      },
+      "valuations": {
+        "fcff": {
+          "model": "fcff",
+          "initial_cash_flow": 78663.67,
+          "high_growth_rate": 0.11,
+          "stable_growth_rate": 0.045,
+          "discount_rate": 0.12,
+          "horizon_years": 5,
+          "actual_market_value": 653120.16,
+          "narrative": "LIC is slower-growing than peers due to size, bureaucracy, and low-margin product mix.",
+          "workbook_calculated_value": 1136689.36
+        },
+        "fcfe": {
+          "model": "fcfe",
+          "initial_cash_flow": 83664.5,
+          "high_growth_rate": 0.11,
+          "stable_growth_rate": 0.045,
+          "discount_rate": 0.1231,
+          "horizon_years": 5,
+          "actual_market_value": 603120.16,
+          "narrative": "LIC is slower-growing than peers due to size, bureaucracy, and low-margin product mix.",
+          "workbook_calculated_value": 994705.4413
+        }
+      },
+      "thesis": "LIC is the scale outlier in this set. The solvency position and earnings base are hard to ignore, but comparing it directly with private peers gets messy because disclosure on embedded-value assumptions is thinner and the business mix is less agile.",
+      "accounting_notes": [
+        "The presentation flags LIC's embedded-value assumptions as less comparable with the private peers, especially around discount-rate choices.",
+        "Sensitivity disclosure is much lighter than what SBI Life and HDFC Life provide in their investor materials."
+      ]
+    },
+    "SBILIFE": {
+      "slug": "SBILIFE",
+      "name": "SBI Life Insurance Company",
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "ratio_categories": {
+        "Net Profit Margin": "Profitability",
+        "ROE": "Profitability",
+        "Operating Margin": "Profitability",
+        "Total Asset Turnover Ratio": "Efficiency",
+        "Working Capital Turnover Ratio": "Efficiency",
+        "Expense Ratio*": "Efficiency",
+        "Solvency Ratio**": "Liquidity & Safety",
+        "Death Claim Settlement Ratio": "Liquidity & Safety",
+        "Maturity Claim Settlement Ratio": "Liquidity & Safety",
+        "Total Claims Settled": "Liquidity & Safety",
+        "Premium CAGR": "Growth",
+        "Embedded Value Growth": "Growth"
+      },
+      "ratio_history": {
+        "Net Profit Margin": {
+          "2023": 0.0213,
+          "2024": 0.0143,
+          "2025": 0.0206
+        },
+        "ROE": {
+          "2023": 0.136,
+          "2024": 0.1397,
+          "2025": 0.1421
+        },
+        "Operating Margin": {
+          "2023": 0.0015,
+          "2024": 0.0019,
+          "2025": 0.0115
+        },
+        "Total Asset Turnover Ratio": {
+          "2023": 0.256,
+          "2024": 0.331,
+          "2025": 0.257
+        },
+        "Working Capital Turnover Ratio": {
+          "2023": 11.21,
+          "2024": 32.75,
+          "2025": 33.82
+        },
+        "Expense Ratio*": {
+          "2023": 0.1139,
+          "2024": 0.12,
+          "2025": 0.10210000000000001
+        },
+        "Solvency Ratio**": {
+          "2023": 1.96,
+          "2024": 2.15,
+          "2025": 1.85
+        },
+        "Death Claim Settlement Ratio": {
+          "2023": 0.992,
+          "2024": 0.9839
+        },
+        "Maturity Claim Settlement Ratio": {
+          "2023": 0.9966,
+          "2024": 0.9963
+        },
+        "Total Claims Settled": {
+          "2023": 35807.0,
+          "2024": 37344.0
+        },
+        "Premium CAGR": {
+          "2023": 0.226
+        },
+        "Embedded Value Growth": {
+          "2023": 0.265
+        }
+      },
+      "financial_history": {
+        "Net Profit (\u20b9 Cr)": {
+          "2023": 1506.0,
+          "2024": 1720.57,
+          "2025": 1893.78
+        },
+        "Equity Share Capital (\u20b9 Cr)": {
+          "2023": 1000.37,
+          "2024": 1000.89,
+          "2025": 1001.47
+        },
+        "Reserves (\u20b9 Cr)": {
+          "2023": 10621.94,
+          "2024": 12016.59,
+          "2025": 13907.09
+        },
+        "Total Shareholder's Equity": {
+          "2023": 11622.31,
+          "2024": 13017.48,
+          "2025": 14908.56
+        },
+        "Number of Shares (in Cr)": {
+          "2023": 100.0370562,
+          "2024": 100.0894759,
+          "2025": 100.1490465
+        },
+        "Book Value/Share ": {
+          "2023": 116.1800481,
+          "2024": 130.0584291,
+          "2025": 148.8637238
+        },
+        "Market Price per Share (\u20b9)": {
+          "2023": 1092.6,
+          "2024": 1101.25,
+          "2025": 1500.25
+        },
+        "Annual Dividend (\u20b9 Cr)": {
+          "2023": 200.07,
+          "2024": 250.22,
+          "2025": 270.4
+        },
+        "Embedded Value (\u20b9 Cr)": {
+          "2023": 460441.0,
+          "2024": 58260.0,
+          "2025": 58259.0
+        },
+        "Total Premium Collected (\u20b9 Cr)": {
+          "2023": 556400.0,
+          "2024": 673162.0,
+          "2025": 814311.0
+        },
+        "Estimated ROE (%)": {
+          "2023": 0.1295783713,
+          "2024": 0.1321738155,
+          "2025": 0.1270263526
+        },
+        "Estimated Dividend Growth Rate (%)": {
+          "2023": -0.28,
+          "2024": 0.2506622682,
+          "2025": 0.08064902885
+        },
+        "Earning Per Share": {
+          "2023": 15.0544214,
+          "2024": 17.19031881,
+          "2025": 18.90961588
+        },
+        "Sales": {
+          "2023": 80635.64,
+          "2024": 131987.78,
+          "2025": 116888.42
+        },
+        "Sales Per Share": {
+          "2023": 806.0577056,
+          "2024": 1318.697883,
+          "2025": 1167.144612
+        },
+        "Price/Earning Ratio": {
+          "2023": 72.576685,
+          "2024": 64.06222085,
+          "2025": 79.33794158
+        },
+        "Price/Book Value Per Share ": {
+          "2023": 9.404368633,
+          "2024": 8.467348161,
+          "2025": 10.07800935
+        },
+        "Price/Sales Ratio": {
+          "2023": 1.35548608,
+          "2024": 0.8351040932,
+          "2025": 1.285401984
+        },
+        "EBIT": {
+          "2023": 1105.83
+        },
+        "Profit After Tax": {
+          "2023": 813.51
+        },
+        "Capital Expenditure": {
+          "2023": 110.0
+        },
+        "ROE": {
+          "2023": 0.129
+        },
+        "Depreciation": {
+          "2023": 68.0
+        },
+        "Working Capital-2024": {
+          "2023": 56684.5
+        },
+        "Working Capital-2025": {
+          "2023": 55690.0
+        },
+        "Net Change in Working Capital (NCWC)": {
+          "2023": -994.5
+        },
+        "Tax Rate": {
+          "2023": 0.2517
+        },
+        "New Debt Issued(Change in Debt)": {
+          "2023": 0.0
+        },
+        "Reinvestment Rate": {
+          "2023": 1.170852233
+        },
+        "EBIT(1-T)": {
+          "2023": 829.3725
+        },
+        "Free Cash Flow to Firm (FCFF)": {
+          "2023": 1781.8725
+        },
+        "Free Cash Flow to Equity (FCFE)": {
+          "2023": 1766.01
+        }
+      },
+      "projection_inputs": {
+        "Estimated ROE (%)": 0.1295928465,
+        "Estimated Dividend Growth Rate (%)": 0.01710376569,
+        "Estimated Cost of Equity (%)": 0.1231
+      },
+      "capital_structure": {
+        "market_value_equity": 181970.9,
+        "book_value_equity": 14908.19,
+        "market_value_debt": 0.0,
+        "cost_of_debt": 0.037,
+        "debt_to_equity": 0.0,
+        "weight_of_equity": 1.0,
+        "weight_of_debt": 0.0
+      },
+      "market_inputs": {
+        "risk_free_rate": 0.0631,
+        "market_return": 0.1799,
+        "equity_risk_premium": 0.1168,
+        "tax_rate": 0.257,
+        "reported_levered_beta": 0.45,
+        "unlevered_beta": 0.45,
+        "bottom_up_levered_beta": 0.513402528,
+        "cost_of_equity": 0.1230654153,
+        "wacc": 0.1230654153
+      },
+      "valuations": {
+        "fcff": {
+          "model": "fcff",
+          "initial_cash_flow": 1781.8725,
+          "high_growth_rate": 0.23,
+          "stable_growth_rate": 0.1,
+          "discount_rate": 0.12,
+          "horizon_years": 5,
+          "actual_market_value": 180398.0,
+          "narrative": "Strong bank assurance channel via SBI.",
+          "workbook_calculated_value": 168462.3533
+        },
+        "fcfe": {
+          "model": "fcfe",
+          "initial_cash_flow": 1766.01,
+          "high_growth_rate": 0.23,
+          "stable_growth_rate": 0.1,
+          "discount_rate": 0.1231,
+          "horizon_years": 5,
+          "actual_market_value": 180398.0,
+          "narrative": "Strong bank assurance channel via SBI.",
+          "workbook_calculated_value": 144192.5604
+        }
+      },
+      "thesis": "SBI Life looks like the cleanest middle ground in the peer set: strong bank distribution, good operating discipline, and fewer disclosure headaches than LIC.",
+      "accounting_notes": [
+        "Sensitivity tables are detailed enough to make assumption changes easier to reason about.",
+        "The company is a useful benchmark in this repo because its growth, profitability, and disclosure quality are relatively balanced."
+      ]
+    },
+    "HDFCLIFE": {
+      "slug": "HDFCLIFE",
+      "name": "HDFC Life Insurance Company",
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "ratio_categories": {
+        "Net Profit Margin": "Profitability",
+        "ROE": "Profitability",
+        "Operating Margin": "Profitability",
+        "Total Asset Turnover Ratio": "Efficiency",
+        "Working Capital Turnover Ratio": "Efficiency",
+        "Expense Ratio*": "Efficiency",
+        "Solvency Ratio**": "Liquidity & Safety",
+        "Death Claim Settlement Ratio": "Liquidity & Safety",
+        "Total Claims Settled": "Liquidity & Safety",
+        "Premium CAGR": "Growth",
+        "Embedded Value Growth": "Growth"
+      },
+      "ratio_history": {
+        "Net Profit Margin": {
+          "2023": 0.0194,
+          "2024": 0.0155,
+          "2025": 0.0187
+        },
+        "ROE": {
+          "2023": 0.105,
+          "2024": 0.115,
+          "2025": 0.121
+        },
+        "Operating Margin": {
+          "2023": 0.0011,
+          "2024": 0.0052,
+          "2025": 0.0085
+        },
+        "Total Asset Turnover Ratio": {
+          "2023": 0.283,
+          "2024": 0.335,
+          "2025": 0.277
+        },
+        "Working Capital Turnover Ratio": {
+          "2023": 0.311,
+          "2024": 0.366,
+          "2025": 0.3048
+        },
+        "Expense Ratio*": {
+          "2023": 0.1497,
+          "2024": 0.1122,
+          "2025": 0.089
+        },
+        "Solvency Ratio**": {
+          "2023": 2.03,
+          "2024": 1.87,
+          "2025": 1.94
+        },
+        "Death Claim Settlement Ratio": {
+          "2023": 0.993,
+          "2024": 0.995,
+          "2025": 0.997
+        },
+        "Total Claims Settled": {
+          "2023": 18576.0,
+          "2024": 19338.0,
+          "2025": 19666.0
+        },
+        "Premium CAGR": {
+          "2023": 0.26
+        },
+        "Embedded Value Growth": {
+          "2023": 0.167
+        }
+      },
+      "financial_history": {
+        "Net Profit (\u20b9 Cr)": {
+          "2023": 1720.57,
+          "2024": 1893.78,
+          "2025": 2413.3
+        },
+        "Equity Share Capital (\u20b9 Cr)": {
+          "2023": 1000.89,
+          "2024": 1001.47,
+          "2025": 1002.14
+        },
+        "Reserves (\u20b9 Cr)": {
+          "2023": 12016.59,
+          "2024": 13907.09,
+          "2025": 15983.21
+        },
+        "Total Shareholder's Equity": {
+          "2023": 13017.48,
+          "2024": 14908.56,
+          "2025": 16985.35
+        },
+        "Number of Shares (in Cr)": {
+          "2023": 211.26192,
+          "2024": 214.93961,
+          "2025": 215.09441
+        },
+        "Book Value/Share ": {
+          "2023": 61.61773026,
+          "2024": 69.36162209,
+          "2025": 78.96695223
+        },
+        "Market Price per Share (\u20b9)": {
+          "2023": 519.55,
+          "2024": 499.2,
+          "2025": 633.35
+        },
+        "Annual Dividend (\u20b9 Cr)": {
+          "2023": 359.15,
+          "2024": 408.39,
+          "2025": 430.19
+        },
+        "Embedded Value (\u20b9 Cr)": {
+          "2023": 39527.0,
+          "2024": 47468.0,
+          "2025": 55423.0
+        },
+        "Total Premium Collected (\u20b9 Cr)": {
+          "2023": 459612.0,
+          "2024": 575312.0,
+          "2025": 630811.0
+        },
+        "Estimated ROE (%)": {
+          "2023": 0.1321738155,
+          "2024": 0.1270263526,
+          "2025": 0.1420812641
+        },
+        "Estimated Dividend Growth Rate (%)": {
+          "2023": 0.12,
+          "2024": 0.1371014896,
+          "2025": 0.05338034722
+        },
+        "Earning Per Share": {
+          "2023": 8.144250511,
+          "2024": 8.810753867,
+          "2025": 11.2197244
+        },
+        "Sales": {
+          "2023": 67125.82,
+          "2024": 70207.08,
+          "2025": 101481.8
+        },
+        "Sales Per Share": {
+          "2023": 317.7374323,
+          "2024": 326.636305,
+          "2025": 471.8011965
+        },
+        "Price/Earning Ratio": {
+          "2023": 63.79346992,
+          "2024": 56.65803489,
+          "2025": 56.44969319
+        },
+        "Price/Book Value Per Share ": {
+          "2023": 8.431826324,
+          "2024": 7.19706352,
+          "2025": 8.020443769
+        },
+        "Price/Sales Ratio": {
+          "2023": 1.635155154,
+          "2024": 1.528305312,
+          "2025": 1.342408635
+        },
+        "EBIT": {
+          "2023": 2396.0
+        },
+        "Profit After Tax": {
+          "2023": 1810.82
+        },
+        "Capital Expenditure": {
+          "2023": 289.0
+        },
+        "ROE": {
+          "2023": 0.1337
+        },
+        "Depreciation": {
+          "2023": 103.93
+        },
+        "Working Capital-2024": {
+          "2023": 803.8
+        },
+        "Working Capital-2025": {
+          "2023": 1128.3
+        },
+        "Net Change in Working Capital (NCWC)": {
+          "2023": 324.5
+        },
+        "Tax Rate": {
+          "2023": 0.2517
+        },
+        "New Debt Issued(Change in Debt)": {
+          "2023": 1000.0
+        },
+        "Reinvestment Rate": {
+          "2023": 0.2708331032
+        },
+        "EBIT(1-T)": {
+          "2023": 1797.0
+        },
+        "Free Cash Flow to Firm (FCFF)": {
+          "2023": 1287.43
+        },
+        "Free Cash Flow to Equity (FCFE)": {
+          "2023": 2301.25
+        }
+      },
+      "projection_inputs": {
+        "Estimated ROE (%)": 0.1337604774,
+        "Estimated Dividend Growth Rate (%)": 0.1034939456,
+        "Estimated Cost of Equity (%)": 0.1308
+      },
+      "capital_structure": {
+        "market_value_equity": 170947.26,
+        "book_value_equity": 16999.99,
+        "market_value_debt": 2950.0,
+        "cost_of_debt": 0.068,
+        "debt_to_equity": 0.1735295138,
+        "weight_of_equity": 0.85,
+        "weight_of_debt": 0.15
+      },
+      "market_inputs": {
+        "risk_free_rate": 0.0631,
+        "market_return": 0.1799,
+        "equity_risk_premium": 0.1168,
+        "tax_rate": 0.257,
+        "reported_levered_beta": 0.71,
+        "unlevered_beta": 0.6289127515,
+        "bottom_up_levered_beta": 0.5795967628,
+        "cost_of_equity": 0.1307969019,
+        "wacc": 0.1213773666
+      },
+      "valuations": {
+        "fcff": {
+          "model": "fcff",
+          "initial_cash_flow": 1287.43,
+          "high_growth_rate": 0.26,
+          "stable_growth_rate": 0.1,
+          "discount_rate": 0.12,
+          "horizon_years": 5,
+          "actual_market_value": 169176.0,
+          "narrative": "Strong Agency ",
+          "workbook_calculated_value": 136892.5325
+        },
+        "fcfe": {
+          "model": "fcfe",
+          "initial_cash_flow": 2301.25,
+          "high_growth_rate": 0.26,
+          "stable_growth_rate": 0.1,
+          "discount_rate": 0.1308,
+          "horizon_years": 5,
+          "actual_market_value": 169176.0,
+          "narrative": "Strong Agency ",
+          "workbook_calculated_value": 157270.7116
+        }
+      },
+      "thesis": "HDFC Life reads as the growth case in the group. Margins are not the headline story, but disclosures are stronger and the business mix is easier to underwrite than LIC.",
+      "accounting_notes": [
+        "Actuarial sensitivity disclosure is stronger here than in LIC, which makes the valuation assumptions easier to challenge.",
+        "Expense intensity should be read together with channel investment and persistency trends, not in isolation."
+      ]
+    }
+  }
+}

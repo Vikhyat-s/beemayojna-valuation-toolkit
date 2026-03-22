@@ -1,0 +1,30 @@
+company_slug,company_name,category,metric,year,value
+LIC,Life Insurance Corporation of India,Profitability,Net Profit Margin,2025,0.0543
+LIC,Life Insurance Corporation of India,Profitability,ROE,2025,0.3798
+LIC,Life Insurance Corporation of India,Profitability,Operating Margin,2025,0.0592
+LIC,Life Insurance Corporation of India,Efficiency,Total Asset Turnover Ratio,2025,0.157
+LIC,Life Insurance Corporation of India,Efficiency,Working Capital Turnover Ratio,2025,5.28
+LIC,Life Insurance Corporation of India,Efficiency,Expense Ratio*,2025,0.0742
+LIC,Life Insurance Corporation of India,Liquidity & Safety,Solvency Ratio**,2025,2.02
+LIC,Life Insurance Corporation of India,Relative Valuation,Price to Book,2025,4.761160400472741
+LIC,Life Insurance Corporation of India,Relative Valuation,Price to Embedded Value,2025,0.8237490513429685
+SBILIFE,SBI Life Insurance Company,Profitability,Net Profit Margin,2025,0.0206
+SBILIFE,SBI Life Insurance Company,Profitability,ROE,2025,0.1421
+SBILIFE,SBI Life Insurance Company,Profitability,Operating Margin,2025,0.0115
+SBILIFE,SBI Life Insurance Company,Efficiency,Total Asset Turnover Ratio,2025,0.257
+SBILIFE,SBI Life Insurance Company,Efficiency,Working Capital Turnover Ratio,2025,33.82
+SBILIFE,SBI Life Insurance Company,Efficiency,Expense Ratio*,2025,0.10210000000000001
+SBILIFE,SBI Life Insurance Company,Liquidity & Safety,Solvency Ratio**,2025,1.85
+SBILIFE,SBI Life Insurance Company,Relative Valuation,Price to Book,2025,10.078009347768312
+SBILIFE,SBI Life Insurance Company,Relative Valuation,Price to Embedded Value,2025,3.1234813505209496
+HDFCLIFE,HDFC Life Insurance Company,Profitability,Net Profit Margin,2025,0.0187
+HDFCLIFE,HDFC Life Insurance Company,Profitability,ROE,2025,0.121
+HDFCLIFE,HDFC Life Insurance Company,Profitability,Operating Margin,2025,0.0085
+HDFCLIFE,HDFC Life Insurance Company,Efficiency,Total Asset Turnover Ratio,2025,0.277
+HDFCLIFE,HDFC Life Insurance Company,Efficiency,Working Capital Turnover Ratio,2025,0.3048
+HDFCLIFE,HDFC Life Insurance Company,Efficiency,Expense Ratio*,2025,0.089
+HDFCLIFE,HDFC Life Insurance Company,Liquidity & Safety,Solvency Ratio**,2025,1.94
+HDFCLIFE,HDFC Life Insurance Company,Liquidity & Safety,Death Claim Settlement Ratio,2025,0.997
+HDFCLIFE,HDFC Life Insurance Company,Liquidity & Safety,Total Claims Settled,2025,19666.0
+HDFCLIFE,HDFC Life Insurance Company,Relative Valuation,Price to Book,2025,8.0204437693796
+HDFCLIFE,HDFC Life Insurance Company,Relative Valuation,Price to Embedded Value,2025,3.084410082456742
