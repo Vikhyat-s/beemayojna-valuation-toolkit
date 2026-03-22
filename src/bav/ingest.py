@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from pathlib import Path
-import re
+from typing import TypedDict
 
 from openpyxl import load_workbook as openpyxl_load_workbook
 from openpyxl.worksheet.worksheet import Worksheet
@@ -17,9 +18,23 @@ from bav.models import (
 
 DEFAULT_WORKBOOK_PATH = Path("data/raw/BAV Project Sheet BeemaYojna.xlsx")
 
-COMPANY_ORDER = ["LIC", "SBILIFE", "HDFCLIFE"]
 
-COMPANY_METADATA = {
+class CompanyMeta(TypedDict):
+    name: str
+    financial_sheet: str
+    ratio_cols: tuple[int, int, int]
+    wacc_col: int
+    fcff_row: int
+    fcff_block: tuple[int, int]
+    fcfe_row: int
+    fcfe_block: tuple[int, int]
+    thesis: str
+    accounting_notes: list[str]
+
+
+COMPANY_ORDER: list[str] = ["LIC", "SBILIFE", "HDFCLIFE"]
+
+COMPANY_METADATA: dict[str, CompanyMeta] = {
     "LIC": {
         "name": "Life Insurance Corporation of India",
         "financial_sheet": "LIC_financials",
@@ -110,8 +125,27 @@ def _coerce_float(value: object) -> float | None:
     return None
 
 
-def _parse_ratio_history(ws: Worksheet, cols: tuple[int, int, int]) -> tuple[dict[str, str], dict[str, dict[int, float]]]:
-    years = [int(ws.cell(3, col).value.year) for col in cols]
+def _require_float(value: object, context: str) -> float:
+    numeric = _coerce_float(value)
+    if numeric is None:
+        raise ValueError(f"Missing numeric value for {context}.")
+    return numeric
+
+
+def _require_int(value: object, context: str) -> int:
+    return int(_require_float(value, context))
+
+
+def _parse_ratio_history(
+    ws: Worksheet,
+    cols: tuple[int, int, int],
+) -> tuple[dict[str, str], dict[str, dict[int, float]]]:
+    years: list[int] = []
+    for col in cols:
+        year_value = ws.cell(3, col).value
+        if not isinstance(year_value, datetime):
+            raise ValueError(f"Expected a datetime year header in Financial Analysis column {col}.")
+        years.append(year_value.year)
     sections = {
         range(4, 8): "Profitability",
         range(9, 13): "Efficiency",
@@ -124,7 +158,10 @@ def _parse_ratio_history(ws: Worksheet, cols: tuple[int, int, int]) -> tuple[dic
         label = ws.cell(row, cols[0] - 1).value
         if not label or isinstance(label, datetime):
             continue
-        category = next((section for row_range, section in sections.items() if row in row_range), "Other")
+        category = next(
+            (section for row_range, section in sections.items() if row in row_range),
+            "Other",
+        )
         values: dict[int, float] = {}
         for year, col in zip(years, cols, strict=True):
             numeric = _coerce_float(ws.cell(row, col).value)
@@ -136,8 +173,13 @@ def _parse_ratio_history(ws: Worksheet, cols: tuple[int, int, int]) -> tuple[dic
     return ratio_categories, ratio_history
 
 
-def _parse_financial_sheet(ws: Worksheet) -> tuple[list[int], dict[str, dict[int, float]], dict[str, float]]:
-    years = [int(_coerce_float(ws.cell(1, col).value)) for col in range(2, 5)]
+def _parse_financial_sheet(
+    ws: Worksheet,
+) -> tuple[list[int], dict[str, dict[int, float]], dict[str, float]]:
+    years = [
+        _require_int(ws.cell(1, col).value, f"{ws.title} header column {col}")
+        for col in range(2, 5)
+    ]
     financial_history: dict[str, dict[int, float]] = {}
     projection_inputs: dict[str, float] = {}
     for row in range(2, ws.max_row + 1):
@@ -157,27 +199,36 @@ def _parse_financial_sheet(ws: Worksheet) -> tuple[list[int], dict[str, dict[int
     return years, financial_history, projection_inputs
 
 
-def _parse_capital_and_market_inputs(ws: Worksheet, company_slug: str) -> tuple[CapitalStructure, MarketInputs]:
+def _parse_capital_and_market_inputs(
+    ws: Worksheet,
+    company_slug: str,
+) -> tuple[CapitalStructure, MarketInputs]:
     base_col = COMPANY_METADATA[company_slug]["wacc_col"]
     capital = CapitalStructure(
-        market_value_equity=float(ws.cell(8, base_col).value),
-        book_value_equity=float(ws.cell(9, base_col).value),
-        market_value_debt=float(ws.cell(13, base_col).value),
-        cost_of_debt=float(ws.cell(14, base_col).value),
-        debt_to_equity=float(ws.cell(16, base_col).value),
-        weight_of_equity=float(ws.cell(20, base_col).value),
-        weight_of_debt=float(ws.cell(21, base_col).value),
+        market_value_equity=_require_float(ws.cell(8, base_col).value, f"{company_slug} market equity"),
+        book_value_equity=_require_float(ws.cell(9, base_col).value, f"{company_slug} book equity"),
+        market_value_debt=_require_float(ws.cell(13, base_col).value, f"{company_slug} market debt"),
+        cost_of_debt=_require_float(ws.cell(14, base_col).value, f"{company_slug} cost of debt"),
+        debt_to_equity=_require_float(ws.cell(16, base_col).value, f"{company_slug} debt to equity"),
+        weight_of_equity=_require_float(ws.cell(20, base_col).value, f"{company_slug} equity weight"),
+        weight_of_debt=_require_float(ws.cell(21, base_col).value, f"{company_slug} debt weight"),
     )
     market_inputs = MarketInputs(
-        risk_free_rate=float(ws.cell(44, 2).value),
-        market_return=float(ws.cell(42, 2).value),
-        equity_risk_premium=float(ws.cell(43, 2).value),
-        tax_rate=float(ws.cell(23, base_col).value),
-        reported_levered_beta=float(ws.cell(22, base_col).value),
-        unlevered_beta=float(ws.cell(24, base_col).value),
-        bottom_up_levered_beta=float(ws.cell(37, base_col).value),
-        cost_of_equity=float(ws.cell(38, base_col).value),
-        wacc=float(ws.cell(39, base_col).value),
+        risk_free_rate=_require_float(ws.cell(44, 2).value, "risk free rate"),
+        market_return=_require_float(ws.cell(42, 2).value, "market return"),
+        equity_risk_premium=_require_float(ws.cell(43, 2).value, "equity risk premium"),
+        tax_rate=_require_float(ws.cell(23, base_col).value, f"{company_slug} tax rate"),
+        reported_levered_beta=_require_float(
+            ws.cell(22, base_col).value,
+            f"{company_slug} reported levered beta",
+        ),
+        unlevered_beta=_require_float(ws.cell(24, base_col).value, f"{company_slug} unlevered beta"),
+        bottom_up_levered_beta=_require_float(
+            ws.cell(37, base_col).value,
+            f"{company_slug} bottom-up levered beta",
+        ),
+        cost_of_equity=_require_float(ws.cell(38, base_col).value, f"{company_slug} cost of equity"),
+        wacc=_require_float(ws.cell(39, base_col).value, f"{company_slug} wacc"),
     )
     return capital, market_inputs
 
@@ -187,19 +238,32 @@ def _parse_valuation_assumptions(
     company_slug: str,
     model: str,
 ) -> ValuationAssumptions:
-    row = COMPANY_METADATA[company_slug][f"{model}_row"]
-    value_col, discount_col = COMPANY_METADATA[company_slug][f"{model}_block"]
+    meta = COMPANY_METADATA[company_slug]
     if model == "fcff":
-        calc_col = value_col + 1
+        row = meta["fcff_row"]
+        value_col, _discount_col = meta["fcff_block"]
+    elif model == "fcfe":
+        row = meta["fcfe_row"]
+        value_col, _discount_col = meta["fcfe_block"]
     else:
-        calc_col = value_col + 1
-    high_growth = float(ws.cell(row, 3).value)
-    stable_growth = float(ws.cell(row, 4).value)
+        raise ValueError(f"Unsupported valuation model: {model}")
+    calc_col = value_col + 1
+    high_growth = _require_float(ws.cell(row, 3).value, f"{company_slug} {model} high growth")
+    stable_growth = _require_float(ws.cell(row, 4).value, f"{company_slug} {model} stable growth")
     narrative = str(ws.cell(row, 5).value)
-    initial_cash_flow = float(ws.cell(15, value_col).value)
-    workbook_calculated_value = float(ws.cell(28, calc_col).value)
-    actual_market_value = float(ws.cell(29, calc_col).value)
-    discount_rate = float(ws.cell(row - 1, 15).value)
+    initial_cash_flow = _require_float(
+        ws.cell(15, value_col).value,
+        f"{company_slug} {model} initial cash flow",
+    )
+    workbook_calculated_value = _require_float(
+        ws.cell(28, calc_col).value,
+        f"{company_slug} {model} workbook value",
+    )
+    actual_market_value = _require_float(
+        ws.cell(29, calc_col).value,
+        f"{company_slug} {model} market value",
+    )
+    discount_rate = _require_float(ws.cell(row - 1, 15).value, f"{company_slug} {model} discount rate")
     return ValuationAssumptions(
         model=model,
         initial_cash_flow=initial_cash_flow,
@@ -221,7 +285,9 @@ def load_workbook(path: str | Path = DEFAULT_WORKBOOK_PATH) -> AnalysisDataset:
     companies: dict[str, CompanyFinancials] = {}
     for slug in COMPANY_ORDER:
         meta = COMPANY_METADATA[slug]
-        years, financial_history, projection_inputs = _parse_financial_sheet(wb[meta["financial_sheet"]])
+        years, financial_history, projection_inputs = _parse_financial_sheet(
+            wb[meta["financial_sheet"]]
+        )
         ratio_categories, ratio_history = _parse_ratio_history(ratio_sheet, meta["ratio_cols"])
         capital_structure, market_inputs = _parse_capital_and_market_inputs(cost_sheet, slug)
         valuations = {
@@ -240,13 +306,16 @@ def load_workbook(path: str | Path = DEFAULT_WORKBOOK_PATH) -> AnalysisDataset:
             market_inputs=market_inputs,
             valuations=valuations,
             thesis=meta["thesis"],
-            accounting_notes=list(meta["accounting_notes"]),
+            accounting_notes=meta["accounting_notes"].copy(),
         )
     sector_context = {
-        "average_unlevered_beta": float(cost_sheet.cell(27, 2).value),
-        "nifty_financial_services_return": float(cost_sheet.cell(42, 2).value),
-        "equity_risk_premium": float(cost_sheet.cell(43, 2).value),
-        "risk_free_rate": float(cost_sheet.cell(44, 2).value),
+        "average_unlevered_beta": _require_float(cost_sheet.cell(27, 2).value, "average unlevered beta"),
+        "nifty_financial_services_return": _require_float(
+            cost_sheet.cell(42, 2).value,
+            "nifty financial services return",
+        ),
+        "equity_risk_premium": _require_float(cost_sheet.cell(43, 2).value, "equity risk premium"),
+        "risk_free_rate": _require_float(cost_sheet.cell(44, 2).value, "risk free rate"),
     }
     return AnalysisDataset(
         workbook_path=workbook_path,

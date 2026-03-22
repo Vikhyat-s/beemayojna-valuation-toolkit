@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from bav.models import ScenarioDefinition
 
-
 DEFAULT_SCENARIOS: dict[str, ScenarioDefinition] = {
     "base": ScenarioDefinition(
         name="base",

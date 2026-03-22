@@ -7,7 +7,6 @@ import pytest
 from bav import load_workbook, run_sensitivity, run_valuation
 from bav.scenarios import get_scenario
 
-
 WORKBOOK = Path("data/raw/BAV Project Sheet BeemaYojna.xlsx")
 
 

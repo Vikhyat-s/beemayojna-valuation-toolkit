@@ -1,14 +1,42 @@
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from csv import DictWriter
 from pathlib import Path
+from typing import TypedDict
 
 from bav.models import AnalysisDataset, PeerMetricsTable, ReportArtifacts, ScenarioDefinition
 from bav.ratios import compute_peer_metrics
 from bav.valuation import run_sensitivity, run_valuation
 
 
-def _write_csv(path: Path, rows: list[dict[str, object]]) -> Path:
+class ValuationSummaryRow(TypedDict):
+    company: str
+    model: str
+    scenario: str
+    implied_value_inr_cr: float
+    actual_market_value_inr_cr: float
+    upside_pct: float
+
+
+class ScenarioSummaryRow(TypedDict):
+    company: str
+    scenario: str
+    model: str
+    implied_value_inr_cr: float
+    upside_pct: float
+
+
+class SensitivitySummaryRow(TypedDict):
+    company: str
+    model: str
+    growth_shift: float
+    discount_shift: float
+    implied_value_inr_cr: float
+    upside_pct: float
+
+
+def _write_csv(path: Path, rows: Sequence[Mapping[str, object]]) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not rows:
         path.write_text("", encoding="utf-8")
@@ -46,7 +74,7 @@ def _bar_chart_svg(title: str, labels: list[str], series: dict[str, list[float]]
         svg.append(
             f'<text x="{base_x + (group_width / 2)}" y="{height - 20}" text-anchor="middle" font-family="Verdana, sans-serif" font-size="12" fill="#334e68">{label}</text>'
         )
-        for series_index, (series_name, values) in enumerate(series.items()):
+        for series_index, (_series_name, values) in enumerate(series.items()):
             value = values[index]
             bar_height = 0 if max_value == 0 else (value / max_value) * (plot_height - 20)
             x = base_x + 10 + (series_index * bar_width)
@@ -94,14 +122,14 @@ def build_report(
     peer_metrics = compute_peer_metrics(dataset)
     peer_metrics_path = _write_csv(output_path / "peer_metrics.csv", _peer_metric_rows(peer_metrics))
 
-    valuation_rows: list[dict[str, object]] = []
-    scenario_rows: list[dict[str, object]] = []
+    valuation_rows: list[ValuationSummaryRow] = []
+    scenario_rows: list[ScenarioSummaryRow] = []
     for company in dataset.companies.values():
         base_fcff = run_valuation(company, company.valuations["fcff"], "fcff")
         base_fcfe = run_valuation(company, company.valuations["fcfe"], "fcfe")
         base_relative = run_valuation(company, company.valuations["fcfe"], "relative", dataset=dataset)
         sensitivity = run_sensitivity(company, company.valuations["fcfe"])
-        sensitivity_rows = [
+        sensitivity_rows: list[SensitivitySummaryRow] = [
             {
                 "company": company.slug,
                 "model": sensitivity.model,
@@ -177,15 +205,27 @@ def build_report(
     labels = list(dataset.companies.keys())
     chart_labels = [readable_names.get(slug, slug) for slug in labels]
     fcff_values = [
-        next(row["implied_value_inr_cr"] for row in valuation_rows if row["company"] == slug and row["model"] == "fcff")
+        next(
+            row["implied_value_inr_cr"]
+            for row in valuation_rows
+            if row["company"] == slug and row["model"] == "fcff"
+        )
         for slug in labels
     ]
     fcfe_values = [
-        next(row["implied_value_inr_cr"] for row in valuation_rows if row["company"] == slug and row["model"] == "fcfe")
+        next(
+            row["implied_value_inr_cr"]
+            for row in valuation_rows
+            if row["company"] == slug and row["model"] == "fcfe"
+        )
         for slug in labels
     ]
     market_values = [
-        next(row["actual_market_value_inr_cr"] for row in valuation_rows if row["company"] == slug and row["model"] == "fcfe")
+        next(
+            row["actual_market_value_inr_cr"]
+            for row in valuation_rows
+            if row["company"] == slug and row["model"] == "fcfe"
+        )
         for slug in labels
     ]
     multiples_table = compute_peer_metrics(dataset)
@@ -259,10 +299,26 @@ def build_report(
         ]
     )
     for slug in labels:
-        fcff = next(row["implied_value_inr_cr"] for row in valuation_rows if row["company"] == slug and row["model"] == "fcff")
-        fcfe = next(row["implied_value_inr_cr"] for row in valuation_rows if row["company"] == slug and row["model"] == "fcfe")
-        relative = next(row["implied_value_inr_cr"] for row in valuation_rows if row["company"] == slug and row["model"] == "relative")
-        market = next(row["actual_market_value_inr_cr"] for row in valuation_rows if row["company"] == slug and row["model"] == "fcfe")
+        fcff = next(
+            row["implied_value_inr_cr"]
+            for row in valuation_rows
+            if row["company"] == slug and row["model"] == "fcff"
+        )
+        fcfe = next(
+            row["implied_value_inr_cr"]
+            for row in valuation_rows
+            if row["company"] == slug and row["model"] == "fcfe"
+        )
+        relative = next(
+            row["implied_value_inr_cr"]
+            for row in valuation_rows
+            if row["company"] == slug and row["model"] == "relative"
+        )
+        market = next(
+            row["actual_market_value_inr_cr"]
+            for row in valuation_rows
+            if row["company"] == slug and row["model"] == "fcfe"
+        )
         report_lines.append(
             f"| {readable_names.get(slug, slug)} | {_format_inr_cr(float(fcff))} | {_format_inr_cr(float(fcfe))} | {_format_inr_cr(float(relative))} | {_format_inr_cr(float(market))} |"
         )
@@ -271,12 +327,12 @@ def build_report(
         workbook_value = company.valuations["fcff"].workbook_calculated_value
         if workbook_value is None:
             continue
-        fcff_result = next(
+        fcff_value = next(
             row["implied_value_inr_cr"]
             for row in valuation_rows
             if row["company"] == company.slug and row["model"] == "fcff"
         )
-        gap = abs(float(fcff_result) - workbook_value) / workbook_value
+        gap = abs(fcff_value - workbook_value) / workbook_value
         if gap > 0.05:
             mismatches.append(
                 f"- {readable_names.get(company.slug, company.slug)}: Python FCFF and workbook FCFF differ by more than 5%, so that block should be read with extra caution."

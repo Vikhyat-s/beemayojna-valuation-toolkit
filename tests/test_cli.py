@@ -5,7 +5,6 @@ from pathlib import Path
 
 from bav.cli import main
 
-
 WORKBOOK = Path("data/raw/BAV Project Sheet BeemaYojna.xlsx")
 
 

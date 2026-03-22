@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Any
 
 from bav.ingest import DEFAULT_WORKBOOK_PATH, load_workbook
-from bav.reporting import build_report
+from bav.models import AnalysisDataset, CompanyFinancials
 from bav.ratios import compute_peer_metrics
+from bav.reporting import build_report
 from bav.scenarios import get_scenario, scenario_set
 from bav.valuation import run_sensitivity, run_valuation
 
@@ -19,7 +20,7 @@ def _json_default(value: Any) -> Any:
     raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
 
 
-def _company_from_dataset(dataset, company_slug: str):
+def _company_from_dataset(dataset: AnalysisDataset, company_slug: str) -> CompanyFinancials:
     slug = company_slug.strip().upper()
     if slug not in dataset.companies:
         raise KeyError(f"Unknown company: {company_slug}")
@@ -104,14 +105,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "value":
         company = _company_from_dataset(dataset, args.company)
         scenario = get_scenario(args.scenario)
-        result = run_valuation(
+        assumptions = (
+            company.valuations["fcfe"]
+            if args.model == "relative"
+            else company.valuations[args.model]
+        )
+        valuation_result = run_valuation(
             company,
-            company.valuations["fcfe"] if args.model == "relative" else company.valuations[args.model],
+            assumptions,
             args.model,
             dataset=dataset,
-            scenario=scenario if args.model != "relative" or args.scenario != "base" else scenario,
+            scenario=scenario,
         )
-        print(json.dumps(asdict(result), indent=2))
+        print(json.dumps(asdict(valuation_result), indent=2))
         return 0
 
     if args.command == "sensitivity":
@@ -121,8 +127,8 @@ def main(argv: list[str] | None = None) -> int:
         if scenario.name != "base":
             adjusted = run_valuation(company, base_case, args.model, scenario=scenario)
             base_case = adjusted.assumptions
-        result = run_sensitivity(company, base_case)
-        print(json.dumps(asdict(result), indent=2))
+        sensitivity_result = run_sensitivity(company, base_case)
+        print(json.dumps(asdict(sensitivity_result), indent=2))
         return 0
 
     if args.command == "report":
